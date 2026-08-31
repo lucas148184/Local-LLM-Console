@@ -320,11 +320,14 @@ namespace LocalLLMConsole
             ToggleMaximize();
         }
 
-        private void BtnClose_Click(object sender, RoutedEventArgs e)
+        private async void BtnClose_Click(object sender, RoutedEventArgs e)
         {
             // 不直接退出，弹二选一弹窗（蓝图 9.3）
+            // 注意：必须用 async/await 而非 .GetAwaiter().GetResult()——
+            // 后者会阻塞 UI 线程，导致弹窗按钮的 Click 事件无法被 Dispatcher 处理，
+            // OnFinished 永不触发、tcs 永不 SetResult，形成死锁使应用卡死。
             var choice = new CloseChoiceDialog();
-            var exit = ShowDialogAsync(choice).GetAwaiter().GetResult();
+            bool exit = await ShowDialogAsync(choice);
             if (exit)
                 ExitApplication();
             else
@@ -403,8 +406,9 @@ namespace LocalLLMConsole
                 }
             }
             catch { /* 清理失败静默 */ }
-            System.Windows.Forms.Application.Exit();
-            Application.Current.Shutdown();
+            // 强制进程退出：避免 System.Windows.Forms.Application.Exit() 与 WPF Application.Current.Shutdown()
+            // 混用时相互等待消息循环完成而形成二次死锁；上面已做完所有托管资源清理，直接终止最稳。
+            Environment.Exit(0);
         }
 
         // ==================== 底部性能状态栏（1Hz 低开销刷新，全部 try/catch 静默） ====================
@@ -442,26 +446,20 @@ namespace LocalLLMConsole
             try { _cpuCounter?.Dispose(); } catch { }
             _cpuCounter = null;
             _selfProcess = null;
-            // NVML 关闭
-            if (_nvmlState == NvmlInitState.Ready)
-            {
-                _nvmlState = NvmlInitState.Unknown;
-                try { nvmlShutdown(); } catch { }
-            }
+            // NVML/ADL 驱动级句柄：不再主动调用 nvmlShutdown / ADL_Main_Control_Destroy。
+            // 原因：这类厂商 SDK 的销毁 P/Invoke 在部分驱动版本会挂起 UI 线程（尤其 AMD atiadlxx.dll），
+            //       导致退出卡死；而进程退出时 OS 会自动回收这些原生句柄，无泄漏风险，故跳过更安全。
+            //       仅状态复位，标记后续不再访问。
+            _nvmlState = NvmlInitState.Unknown;
             _nvmlDevice0 = IntPtr.Zero;
-            // GPU Engine 性能计数器释放
+            _adlState = AdlState.Unknown;
+            // GPU Engine 性能计数器释放（托管对象，Dispose 快且安全）
             if (_gpuPerfCounters != null)
             {
                 foreach (var c in _gpuPerfCounters) try { c?.Dispose(); } catch { }
                 _gpuPerfCounters = null;
             }
             _gpuPerfCat = null;
-            // ADL 关闭
-            if (_adlState == AdlState.Ready)
-            {
-                _adlState = AdlState.Unknown;
-                try { ADL_Main_Control_Destroy(); } catch { }
-            }
         }
 
         private async void PerfTimer_Tick(object sender, EventArgs e)
