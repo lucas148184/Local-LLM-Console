@@ -1,0 +1,121 @@
+<UserControl x:Class="LocalLLMConsole.Views.Page4Modelfile"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:LocalLLMConsole.Views">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel>
+
+            <!-- ======== 区块 ①：基础模型选择区 ======== -->
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel Orientation="Horizontal">
+                    <Grid Width="320">
+                        <ComboBox x:Name="CmbBaseModel" Style="{StaticResource DarkComboBox}"
+                                  SelectionChanged="CmbBaseModel_SelectionChanged"/>
+                        <TextBlock x:Name="CmbPlaceholder" Text="暂无可用模型" FontSize="13"
+                                   Foreground="#8E8E93" VerticalAlignment="Center" Margin="12,0,28,0"
+                                   IsHitTestVisible="False"/>
+                    </Grid>
+                    <Button x:Name="BtnExport" Content="导出 Modelfile 源码" Style="{StaticResource SecondaryButton}"
+                            Width="180" Margin="12,0,0,0" Click="BtnExport_Click"/>
+                </StackPanel>
+            </Border>
+
+            <!-- ======== 区块 ②：编辑模式切换区 ======== -->
+            <Border Style="{StaticResource CardStyle}" Margin="0,14,0,0">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton x:Name="RbFormMode" Content="小白可视化表单模式" Width="180"
+                                 Style="{StaticResource ToggleModeRadio}" GroupName="editmode"
+                                 IsChecked="True" Checked="Mode_Checked"/>
+                    <RadioButton x:Name="RbSourceMode" Content="Modelfile 源码编辑模式" Width="200"
+                                 Style="{StaticResource ToggleModeRadio}" GroupName="editmode"
+                                 Margin="12,0,0,0" Checked="Mode_Checked"/>
+                </StackPanel>
+            </Border>
+
+            <!-- ======== 区块 ③：小白可视化表单区（仅表单模式） ======== -->
+            <Border x:Name="FormSection" Style="{StaticResource CardStyle}" Margin="0,14,0,0">
+                <StackPanel>
+                    <TextBlock Text="新模型名称" FontSize="12" Foreground="#8E8E93" Margin="0,0,0,4"/>
+                    <TextBox x:Name="TxtNewModelName" Style="{StaticResource DarkTextBox}" Width="320" Height="32"
+                             HorizontalAlignment="Left" Tag="请输入新模型名称，如 my-model:latest"/>
+
+                    <TextBlock Text="System 永久人设提示词" FontSize="12" Foreground="#8E8E93" Margin="0,14,0,4"/>
+                    <TextBox x:Name="TxtSystem" Style="{StaticResource DarkTextBoxMulti}" Height="120"
+                             Tag="请输入模型的永久人设 / 系统提示词" VerticalScrollBarVisibility="Auto"/>
+
+                    <TextBlock Text="推理参数" FontSize="12" Foreground="#8E8E93" Margin="0,14,0,4"/>
+                    <StackPanel Orientation="Horizontal">
+                        <!-- Temperature -->
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                <TextBlock Text="Temperature" FontSize="12" Foreground="#8E8E93" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBox x:Name="TxtTemperature" Style="{StaticResource MonoTextBox}"/>
+                            <TextBlock x:Name="ErrTemperature" Text="请输入 0 ~ 1 之间的数值" FontSize="11"
+                                       Foreground="#FF453A" Margin="0,4,0,0" Visibility="Collapsed"/>
+                        </StackPanel>
+                        <!-- Max-Tokens -->
+                        <StackPanel Margin="16,0,0,0">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                <TextBlock Text="Max‑Tokens" FontSize="12" Foreground="#8E8E93" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBox x:Name="TxtMaxTokens" Style="{StaticResource MonoTextBox}"/>
+                            <TextBlock x:Name="ErrMaxTokens" Text="请输入 256 ~ 8192 之间的数值" FontSize="11"
+                                       Foreground="#FF453A" Margin="0,4,0,0" Visibility="Collapsed"/>
+                        </StackPanel>
+                        <!-- Context-Window -->
+                        <StackPanel Margin="16,0,0,0">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                <TextBlock Text="Context‑Window" FontSize="12" Foreground="#8E8E93" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBox x:Name="TxtContext" Style="{StaticResource MonoTextBox}"/>
+                            <TextBlock x:Name="ErrContext" Text="请输入 1024 ~ 32768 之间的数值" FontSize="11"
+                                       Foreground="#FF453A" Margin="0,4,0,0" Visibility="Collapsed"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <TextBlock Text="对话模板" FontSize="12" Foreground="#8E8E93" Margin="0,14,0,4"/>
+                    <TextBox x:Name="TxtTemplate" Style="{StaticResource DarkTextBoxMulti}" Height="100"
+                             Tag="请输入对话模板" VerticalScrollBarVisibility="Auto"/>
+
+                    <TextBlock Text="LoRA / Adapter 本地文件路径" FontSize="12" Foreground="#8E8E93" Margin="0,14,0,4"/>
+                    <TextBox x:Name="TxtLora" Style="{StaticResource DarkTextBox}" Height="32"
+                             Tag="请输入 LoRA / Adapter 文件本地绝对路径"/>
+                </StackPanel>
+            </Border>
+
+            <!-- ======== 区块 ④：Modelfile 代码编辑区（仅源码模式，高 300 固定） ======== -->
+            <Border x:Name="SourceSection" Style="{StaticResource CardStyle}" Margin="0,14,0,0" Padding="8"
+                    Visibility="Collapsed" Height="318">
+                <views:CodeEditor x:Name="CodeEditor"/>
+            </Border>
+
+            <!-- ======== 区块 ⑤：模型构建与日志输出区 ======== -->
+            <Border Style="{StaticResource CardStyle}" Margin="0,14,0,0">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="BtnBuild" Content="构建自定义模型" Style="{StaticResource PrimaryButton}"
+                                Width="160" Click="BtnBuild_Click"/>
+                        <Button x:Name="BtnSaveTpl" Content="保存模板" Style="{StaticResource SecondaryButton}"
+                                Width="100" Margin="12,0,0,0" Click="BtnSaveTpl_Click"/>
+                        <Button x:Name="BtnImportTpl" Content="导入模板" Style="{StaticResource SecondaryButton}"
+                                Width="100" Margin="12,0,0,0" Click="BtnImportTpl_Click"/>
+                    </StackPanel>
+
+                    <!-- 日志窗口：底 #1C1C1E、1px 边框无圆角（唯一分界不可省略）、200px 固定 -->
+                    <Border x:Name="LogBorder" Background="#1C1C1E" BorderBrush="#444446"
+                            BorderThickness="1" Height="200" Margin="0,12,0,0" CornerRadius="0">
+                        <RichTextBox x:Name="LogBox" IsReadOnly="True" IsReadOnlyCaretVisible="False"
+                                     Background="Transparent" BorderThickness="0" Padding="8"
+                                     FontFamily="Consolas" FontSize="12" Foreground="#8E8E93"
+                                     VerticalScrollBarVisibility="Auto"
+                                     ScrollViewer.ScrollChanged="LogBox_ScrollChanged">
+                            <FlowDocument x:Name="LogDoc" PagePadding="0"/>
+                        </RichTextBox>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

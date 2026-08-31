@@ -1,0 +1,59 @@
+<UserControl x:Class="LocalLLMConsole.Views.Page3Prompts"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel>
+
+            <!-- ======== 预置快捷指令 ======== -->
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <TextBlock Text="预置快捷指令" Style="{StaticResource CardTitleStyle}"/>
+                    <WrapPanel x:Name="PresetPanel" HorizontalAlignment="Left"/>
+                </StackPanel>
+            </Border>
+
+            <!-- ======== 自定义快捷指令 ======== -->
+            <Border Style="{StaticResource CardStyle}" Margin="0,14,0,0">
+                <StackPanel>
+                    <TextBlock Text="自定义快捷指令" Style="{StaticResource CardTitleStyle}"/>
+
+                    <!-- 新增／编辑表单（二级卡片） -->
+                    <Border Style="{StaticResource Card2Style}">
+                        <StackPanel>
+                            <TextBlock x:Name="FormTitle" Text="新增指令" FontSize="13" FontWeight="SemiBold"
+                                       Foreground="#FFFFFF" Margin="0,0,0,10"/>
+
+                            <TextBlock Text="指令名称" FontSize="12" Foreground="#8E8E93" Margin="0,0,0,4"/>
+                            <TextBox x:Name="TxtName" Style="{StaticResource DarkTextBox}" Width="240"
+                                     Height="32" HorizontalAlignment="Left" Tag="请输入指令名称"
+                                     TextChanged="TxtName_TextChanged"/>
+                            <TextBlock x:Name="ErrName" Text="指令名称不能为空" FontSize="11" Foreground="#FF453A"
+                                       Margin="0,4,0,0" Visibility="Collapsed"/>
+
+                            <TextBlock Text="提示词内容" FontSize="12" Foreground="#8E8E93" Margin="0,12,0,4"/>
+                            <TextBox x:Name="TxtPrompt" Style="{StaticResource DarkTextBoxMulti}" Height="80"
+                                     Tag="请输入提示词内容" TextChanged="TxtPrompt_TextChanged"/>
+                            <TextBlock x:Name="ErrPrompt" Text="提示词内容不能为空" FontSize="11" Foreground="#FF453A"
+                                       Margin="0,4,0,0" Visibility="Collapsed"/>
+
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                                <Button x:Name="BtnCancelEdit" Content="取消编辑" Style="{StaticResource SecondaryButton}"
+                                        Width="88" Visibility="Collapsed" Click="BtnCancelEdit_Click"/>
+                                <Button x:Name="BtnSave" Content="保存" Style="{StaticResource PrimaryButton}"
+                                        Width="80" Margin="12,0,0,0" Click="BtnSave_Click"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 已保存指令列表 -->
+                    <TextBlock x:Name="ListTitle" Text="已保存指令（0）" FontSize="13" FontWeight="SemiBold"
+                               Foreground="#FFFFFF" Margin="0,12,0,8"/>
+                    <StackPanel x:Name="PromptListPanel"/>
+                    <TextBlock x:Name="PromptEmptyText" Text="暂无自定义指令" FontSize="12"
+                               Foreground="#8E8E93" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

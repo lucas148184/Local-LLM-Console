@@ -1,0 +1,40 @@
+<UserControl x:Class="LocalLLMConsole.Views.CodeEditor"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <ControlTemplate x:Key="CodeBoxTemplate" TargetType="TextBox">
+            <Border Background="{TemplateBinding Background}">
+                <ScrollViewer x:Name="PART_ContentHost" Focusable="False"/>
+            </Border>
+        </ControlTemplate>
+    </UserControl.Resources>
+    <Border x:Name="OuterBorder" Background="#1C1C1E" BorderBrush="#444446" BorderThickness="1">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="48"/>
+                <ColumnDefinition Width="1"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- 行号槽：只读、右对齐、与正文滚动同步 -->
+            <ScrollViewer x:Name="LineNumberScroll" VerticalScrollBarVisibility="Hidden"
+                          HorizontalScrollBarVisibility="Disabled" Focusable="False" IsHitTestVisible="False">
+                <TextBlock x:Name="LineNumberText" FontFamily="Consolas" FontSize="12" Foreground="#8E8E93"
+                           TextAlignment="Right" Padding="0,8,8,0"/>
+            </ScrollViewer>
+
+            <Border Grid.Column="1" Background="#444446"/>
+
+            <!-- 编辑区：Consolas 12px，不自动换行，Tab 插入 4 空格；行高与行号槽一致（默认行高） -->
+            <TextBox x:Name="CodeBox" Grid.Column="2" Template="{StaticResource CodeBoxTemplate}"
+                     FontFamily="Consolas" FontSize="12" Foreground="#FFFFFF" Background="#1C1C1E"
+                     BorderThickness="0" CaretBrush="#FFFFFF" SelectionBrush="#007AFF"
+                     Padding="8,8,0,0"
+                     AcceptsReturn="True" AcceptsTab="False" TextWrapping="NoWrap"
+                     VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                     TextChanged="CodeBox_TextChanged"
+                     GotKeyboardFocus="CodeBox_GotKeyboardFocus" LostKeyboardFocus="CodeBox_LostKeyboardFocus"
+                     PreviewKeyDown="CodeBox_PreviewKeyDown"/>
+        </Grid>
+    </Border>
+</UserControl>

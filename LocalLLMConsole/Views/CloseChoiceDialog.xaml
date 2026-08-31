@@ -1,0 +1,19 @@
+<UserControl x:Class="LocalLLMConsole.Views.CloseChoiceDialog"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Height="Auto" Focusable="True"
+             KeyboardNavigation.TabNavigation="Cycle">
+    <Border Style="{StaticResource DialogRoot}">
+        <StackPanel>
+            <TextBlock Text="关闭 Local‑LLM‑Console" FontSize="14" FontWeight="SemiBold"
+                       Foreground="#FFFFFF" Margin="0,0,0,12"/>
+            <TextBlock Text="请选择关闭方式：" FontSize="13" Foreground="#FFFFFF" Margin="0,0,0,20"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="BtnExit" Content="退出程序" Style="{StaticResource SecondaryButton}"
+                        Width="100" Click="BtnExit_Click"/>
+                <Button x:Name="BtnTray" Content="最小化到托盘" Style="{StaticResource PrimaryButton}"
+                        Width="130" Margin="12,0,0,0" Click="BtnTray_Click"/>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>
